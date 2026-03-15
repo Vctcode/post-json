@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>API Payload Sender</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="container" id="main">
+    <h1> Bulk Payload Sender</h1>
+    <form id="uploadForm" class="upload-form" enctype="multipart/form-data">
+      <label for="endpoint"> API Endpoint</label>
+      <input type="url" name="endpoint" id="endpoint" required placeholder="https://api.example.com/endpoint">
+
+      <label for="authToken">AuthToken</label>
+      <input type="text" name="authToken" id="authToken">
+
+      <label for="jsonFile"> Upload JSON File</label>
+      <input type="file" name="jsonFile" id="jsonFile" accept=".json" required>
+
+      <button type="submit"> Send Payloads</button>
+    </form>
+  </div>
+
+  <!-- Loading Screen -->
+  <div class="loading-screen" id="loading" style="display: none;">
+    <div class="spinner"></div>
+    <p>Uploading and processing... please wait </p>
+  </div>
+
+  <script>
+    const form = document.getElementById('uploadForm');
+    const main = document.getElementById('main');
+    const loading = document.getElementById('loading');
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      const formData = new FormData(form);
+      main.style.display = 'none';
+      loading.style.display = 'flex';
+
+      const response = await fetch('/upload', {
+        method: 'POST',
+        body: formData
+      });
+
+      const html = await response.text();
+
+      // Replace the whole body with the results HTML
+      document.open();
+      document.write(html);
+      document.close();
+    });
+  </script>
+</body>
+</html>

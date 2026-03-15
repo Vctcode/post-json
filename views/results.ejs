@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Response Results</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="container">
+    <h1> API Responses</h1>
+    <a class="download-button" href="/download/<%= outputFile %>"> Download All Responses</a>
+    <a class="back-link" href="/"> Back to Upload</a>
+
+    <div class="response-list">
+      <% responses.forEach(r => { %>
+        <div class="response-card">
+          <h3>Payload <%= r.index + 1 %></h3>
+          <pre><strong>Request:</strong> <%= JSON.stringify(r.request, null, 2) %></pre>
+          <p><strong>Status:</strong> <%= r.status %></p>
+          <% if (r.error) { %>
+            <p class="error"><strong>Error:</strong> <%= r.error %></p>
+          <% } %>
+          <pre><strong>Response:</strong> <%= JSON.stringify(r.response, null, 2) %></pre>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</body>
+</html>

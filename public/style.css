@@ -1,0 +1,147 @@
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background-color: #f3f4f6;
+  margin: 0;
+  padding: 0;
+  color: #333;
+}
+
+.container {
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 20px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+h1 {
+  text-align: center;
+  color: #2c3e50;
+  margin-bottom: 30px;
+}
+
+.upload-form label {
+  font-weight: bold;
+  display: block;
+  margin-top: 15px;
+}
+
+.upload-form input {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+
+.upload-form button {
+  width: 100%;
+  padding: 12px;
+  background-color: #3498db;
+  border: none;
+  color: white;
+  font-size: 16px;
+  margin-top: 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.upload-form button:hover {
+  background-color: #2980b9;
+}
+
+.download-button, .back-link {
+  display: inline-block;
+  margin: 10px 5px 20px 0;
+  padding: 10px 15px;
+  text-decoration: none;
+  background-color: #2ecc71;
+  color: white;
+  border-radius: 5px;
+}
+
+.back-link {
+  background-color: #95a5a6;
+}
+
+.download-button:hover {
+  background-color: #27ae60;
+}
+
+.back-link:hover {
+  background-color: #7f8c8d;
+}
+
+.response-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.response-card {
+  background-color: #fafafa;
+  border-left: 6px solid #3498db;
+  padding: 15px;
+  border-radius: 5px;
+}
+
+.response-card pre {
+  background: #eee;
+  padding: 10px;
+  border-radius: 4px;
+  overflow-x: auto;
+}
+
+.error {
+  color: #c0392b;
+}
+
+.loading-screen {
+  display: none;
+  height: 100vh;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  background: #f3f4f6;
+  font-size: 1.2em;
+  color: #333;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 6px solid #ccc;
+  border-top: 6px solid #3498db;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.log-list {
+  list-style-type: none;
+  padding: 0;
+}
+
+.log-list li {
+  padding: 8px;
+  margin-bottom: 4px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.success {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.error {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
