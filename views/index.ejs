@@ -1,57 +1,168 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
+
 <head>
-  <meta charset="UTF-8">
-  <title>API Payload Sender</title>
-  <link rel="stylesheet" href="/style.css">
+
+    <title>Bulk API Sender</title>
+    <link rel="stylesheet" href="/style.css">
+
 </head>
+
 <body>
-  <div class="container" id="main">
-    <h1> Bulk Payload Sender</h1>
-    <form id="uploadForm" class="upload-form" enctype="multipart/form-data">
-      <label for="endpoint"> API Endpoint</label>
-      <input type="url" name="endpoint" id="endpoint" required placeholder="https://api.example.com/endpoint">
 
-      <label for="authToken">AuthToken</label>
-      <input type="text" name="authToken" id="authToken">
+    <div class="container">
 
-      <label for="jsonFile"> Upload JSON File</label>
-      <input type="file" name="jsonFile" id="jsonFile" accept=".json" required>
+        <h2>Bulk Payload Sender</h2>
+        <p class="subtitle">Automated API testing and bulk data ingestion tool.</p>
 
-      <button type="submit"> Send Payloads</button>
-    </form>
-  </div>
+        <form id="uploadForm">
 
-  <!-- Loading Screen -->
-  <div class="loading-screen" id="loading" style="display: none;">
-    <div class="spinner"></div>
-    <p>Uploading and processing... please wait </p>
-  </div>
+            <div class="form-group full-width">
+                <label>API Endpoint</label>
+                <input type="url" name="endpoint" placeholder="https://api.example.com/v1/resource" required>
+            </div>
 
-  <script>
-    const form = document.getElementById('uploadForm');
-    const main = document.getElementById('main');
-    const loading = document.getElementById('loading');
+            <div class="form-group full-width">
+                <label>Authentication Token</label>
+                <input type="text" name="authToken" placeholder="Bearer or API Key">
+            </div>
 
-    form.addEventListener('submit', async function (e) {
-      e.preventDefault();
+            <div class="form-group">
+                <label>Delay (seconds)</label>
+                <input type="number" name="delay" value="5" min="0">
+            </div>
 
-      const formData = new FormData(form);
-      main.style.display = 'none';
-      loading.style.display = 'flex';
+            <div class="form-group">
+                <label>Concurrency</label>
+                <input type="number" name="concurrency" value="3" min="1">
+            </div>
 
-      const response = await fetch('/upload', {
-        method: 'POST',
-        body: formData
-      });
+            <div class="form-group">
+                <label>Retries</label>
+                <input type="number" name="retries" value="2">
+            </div>
 
-      const html = await response.text();
+            <div class="form-group">
+                <label>Rate Limit (req/s)</label>
+                <input type="number" name="rateLimit" value="0">
+            </div>
 
-      // Replace the whole body with the results HTML
-      document.open();
-      document.write(html);
-      document.close();
-    });
-  </script>
+            <div class="form-group full-width">
+                <label>Payload File (JSON Array)</label>
+                <input type="file" name="jsonFile" required>
+            </div>
+
+            <button type="submit" class="btn-primary">Initialize Batch Job</button>
+        </form>
+        <div class="execution-card">
+            <div class="progress-bar">
+                <div id="progress"></div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-value" id="success">0</span>
+                    <span class="stat-label">Successful</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="failed" style="color: var(--error)">0</span>
+                    <span class="stat-label">Failed</span>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn-small" onclick="pauseJob()">Pause</button>
+                <button class="btn-small" onclick="resumeJob()">Resume</button>
+                <button class="btn-small" id="cancelBtn" onclick="cancelJob()">Cancel Job</button>
+            </div>
+
+            <h3 style="font-size: 1rem; margin-top: 30px;">Process Logs</h3>
+            <div id="logs"></div>
+            <div id="downloads"></div>
+        </div>
+
+    </div>
+
+    <script>
+
+        let jobId = null;
+        let eventSource = null;
+
+        const form = document.getElementById("uploadForm");
+
+        form.addEventListener("submit", async e => {
+
+            e.preventDefault();
+
+            const formData = new FormData(form);
+
+            const response = await fetch('/upload', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+
+            jobId = data.jobId;
+
+            eventSource = new EventSource(`/logs/${jobId}`);
+
+            eventSource.onmessage = event => {
+
+                const data = JSON.parse(event.data);
+
+                if (data.type === "log") {
+
+                    const log = document.createElement("div");
+                    log.textContent = data.message;
+
+                    document.getElementById("logs").appendChild(log);
+
+                }
+
+                if (data.type === "progress") {
+
+                    document.getElementById("progress").style.width =
+                        data.progress + "%";
+
+                    document.getElementById("success").textContent =
+                        data.success;
+
+                    document.getElementById("failed").textContent =
+                        data.failed;
+
+                }
+
+                if (data.type === "done") {
+
+                    const downloads = document.getElementById("downloads");
+
+                    downloads.innerHTML = `
+<h3>Download Results</h3>
+<a href="/download/${data.json}">JSON</a>
+<a href="/download/${data.csv}">CSV</a>
+`;
+
+                }
+
+            };
+
+        });
+
+        async function pauseJob() {
+            await fetch(`/pause/${jobId}`, { method: "POST" });
+        }
+
+        async function resumeJob() {
+            await fetch(`/resume/${jobId}`, { method: "POST" });
+        }
+
+        async function cancelJob() {
+            await fetch(`/cancel/${jobId}`, { method: "POST" });
+        }
+
+    </script>
+
 </body>
+
 </html>
