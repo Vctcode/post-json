@@ -1,5 +1,8 @@
-# Ignore all files and subfolders in "foldername" (replace as needed)
-responses/**
-uploads/**
-/node_modules/
+node_modules/
+server/uploads/**
+server/responses/**
+client/dist/
 
+# legacy top-level artifact dirs from the pre-restructure app
+/responses/**
+/uploads/**
